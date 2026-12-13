@@ -1,0 +1,7 @@
+{# Approve / Reject / Remove buttons for one registration. Needs: reg, next #}
+<form method="post" action="{% url 'admin_registration_action' reg.pk %}" class="d-inline-flex gap-1">
+  {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  {% if reg.status != 'approved' %}<button name="action" value="approve" class="btn btn-sm btn-outline-success" title="Approve"><i class="bi bi-check-lg"></i></button>{% endif %}
+  {% if reg.status != 'rejected' %}<button name="action" value="reject" class="btn btn-sm btn-outline-warning" title="Reject"><i class="bi bi-x-lg"></i></button>{% endif %}
+  <button name="action" value="delete" class="btn btn-sm btn-outline-danger" title="Remove" onclick="return confirm('Remove this registration permanently?')"><i class="bi bi-trash"></i></button>
+</form>

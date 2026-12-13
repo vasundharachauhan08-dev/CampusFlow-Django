@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  <aside class="dash-side">
+    <div class="small text-muted px-2 mb-2">Admin panel<br><strong class="text-body">{{ user.get_full_name|default:user.username }}</strong></div>
+    <nav class="nav flex-column">
+      {% with name=request.resolver_match.url_name %}
+      <a class="nav-link {% if name == 'admin_dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}"><i class="bi bi-grid"></i> Dashboard</a>
+      <a class="nav-link {% if name == 'admin_events' or name == 'admin_event_add' or name == 'admin_event_edit' or name == 'admin_event_registrations' %}active{% endif %}" href="{% url 'admin_events' %}"><i class="bi bi-calendar-event"></i> Events</a>
+      <a class="nav-link {% if name == 'admin_registrations' %}active{% endif %}" href="{% url 'admin_registrations' %}"><i class="bi bi-people"></i> Registrations</a>
+      <a class="nav-link {% if name == 'admin_messages' %}active{% endif %}" href="{% url 'admin_messages' %}"><i class="bi bi-envelope"></i> Messages</a>
+      {% endwith %}
+      <a class="nav-link" href="{% url 'home' %}"><i class="bi bi-house"></i> View website</a>
+      <a class="nav-link" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i> Log out</a>
+    </nav>
+  </aside>
+  <main class="dash-main">{% block dash %}{% endblock %}</main>
+</div>
+{% endblock %}

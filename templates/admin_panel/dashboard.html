@@ -1,0 +1,44 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Admin dashboard{% endblock %}
+{% block dash %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <h1 class="h3 fw-bold mb-0">Dashboard</h1>
+  <a href="{% url 'admin_event_add' %}" class="btn btn-accent"><i class="bi bi-plus-lg"></i> Add event</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="stat"><div class="stat-icon i-ink"><i class="bi bi-calendar-event"></i></div><div><div class="stat-num">{{ total_events }}</div><div class="stat-label">Total events ({{ upcoming_events }} upcoming)</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat"><div class="stat-icon i-teal"><i class="bi bi-mortarboard"></i></div><div><div class="stat-num">{{ total_students }}</div><div class="stat-label">Students</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat"><div class="stat-icon i-saffron"><i class="bi bi-ticket-perforated"></i></div><div><div class="stat-num">{{ total_registrations }}</div><div class="stat-label">Registrations</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat"><div class="stat-icon i-brick"><i class="bi bi-hourglass-split"></i></div><div><div class="stat-num">{{ pending }}</div><div class="stat-label">Waiting for approval</div></div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-5">
+    <div class="panel h-100">
+      <h2 class="h5 fw-bold mb-3">Most popular events</h2>
+      {% for e in top_events %}
+        <div class="bar-row"><span class="text-truncate">{{ e.name }}</span><div class="bar-track"><span style="width: {{ e.bar }}%"></span></div><strong>{{ e.reg_count }}</strong></div>
+      {% empty %}<p class="text-muted mb-0">No events yet.</p>{% endfor %}
+    </div>
+  </div>
+  <div class="col-xl-7">
+    <div class="panel h-100">
+      <div class="d-flex justify-content-between mb-3"><h2 class="h5 fw-bold mb-0">Latest registrations</h2><a href="{% url 'admin_registrations' %}" class="small">Manage all</a></div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <tbody>
+          {% for reg in recent %}
+            <tr>
+              <td><strong>{{ reg.user }}</strong><br><span class="small text-muted">{{ reg.event.name }}</span></td>
+              <td>{% include 'includes/status_badge.html' with status=reg.status label=reg.get_status_display %}</td>
+              <td class="text-end">{% include 'includes/reg_actions.html' with next=request.path %}</td>
+            </tr>
+          {% empty %}<tr><td class="text-muted">No registrations yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

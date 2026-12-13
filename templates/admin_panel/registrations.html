@@ -1,0 +1,29 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Registrations{% endblock %}
+{% block dash %}
+<h1 class="h3 fw-bold mb-3">All registrations</h1>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a href="{% url 'admin_registrations' %}" class="btn btn-sm {% if not selected_status %}btn-ink{% else %}btn-outline-ink{% endif %}">All</a>
+  {% for value, label in statuses %}<a href="?status={{ value }}" class="btn btn-sm {% if selected_status == value %}btn-ink{% else %}btn-outline-ink{% endif %}">{{ label }}</a>{% endfor %}
+</div>
+<div class="panel p-0">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr><th>Student</th><th>Event</th><th>Registered</th><th>Status</th><th class="text-end">Manage</th></tr></thead>
+      <tbody>
+      {% for reg in registrations %}
+        <tr>
+          <td><strong>{{ reg.user }}</strong><br><span class="small text-muted">{{ reg.user.email }}</span></td>
+          <td><a class="text-decoration-none" href="{% url 'admin_event_registrations' reg.event.pk %}">{{ reg.event.name }}</a></td>
+          <td>{{ reg.registered_at|date:"j M Y, g:i A" }}</td>
+          <td>{% include 'includes/status_badge.html' with status=reg.status label=reg.get_status_display %}</td>
+          <td class="text-end">{% include 'includes/reg_actions.html' with next=request.get_full_path %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5"><div class="empty"><i class="bi bi-inbox"></i><p class="mt-2 mb-0">No registrations found.</p></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

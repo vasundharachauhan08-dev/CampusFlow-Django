@@ -1,0 +1,32 @@
+{% extends 'student/base_student.html' %}
+{% block title %}My registrations{% endblock %}
+{% block dash %}
+<h1 class="h3 fw-bold mb-4">My registrations</h1>
+<div class="panel p-0">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr><th>Event</th><th>Date and time</th><th>Venue</th><th>Registered on</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for reg in registrations %}
+        <tr>
+          <td><a class="fw-semibold text-decoration-none" href="{% url 'event_details' reg.event.pk %}">{{ reg.event.name }}</a></td>
+          <td>{{ reg.event.date|date:"j M Y" }}<br><span class="small text-muted">{{ reg.event.time|time:"g:i A" }}</span></td>
+          <td>{{ reg.event.venue }}</td>
+          <td>{{ reg.registered_at|date:"j M Y" }}</td>
+          <td>{% include 'includes/status_badge.html' with status=reg.status label=reg.get_status_display %}</td>
+          <td class="text-end">
+            {% if reg.is_active and reg.event.is_upcoming %}
+            <form method="post" action="{% url 'cancel_registration' reg.pk %}" data-confirm="Cancel your registration for {{ reg.event.name|escapejs }}?">
+              {% csrf_token %}<button class="btn btn-outline-ink btn-sm" type="submit">Cancel</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6"><div class="empty"><i class="bi bi-ticket-perforated"></i><p class="mt-2 mb-2">No registrations yet.</p><a href="{% url 'events' %}" class="btn btn-accent btn-sm">Find an event</a></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

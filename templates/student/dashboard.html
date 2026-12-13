@@ -1,0 +1,37 @@
+{% extends 'student/base_student.html' %}
+{% block title %}Student dashboard{% endblock %}
+{% block dash %}
+<h1 class="h3 fw-bold mb-1">Hello, {{ user.first_name|default:user.username }}</h1>
+<p class="text-muted mb-4">Here is a summary of your event registrations.</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-4"><div class="stat"><div class="stat-icon i-ink"><i class="bi bi-ticket-perforated"></i></div><div><div class="stat-num">{{ total }}</div><div class="stat-label">Total registrations</div></div></div></div>
+  <div class="col-sm-4"><div class="stat"><div class="stat-icon i-teal"><i class="bi bi-check2-circle"></i></div><div><div class="stat-num">{{ approved }}</div><div class="stat-label">Approved</div></div></div></div>
+  <div class="col-sm-4"><div class="stat"><div class="stat-icon i-saffron"><i class="bi bi-hourglass-split"></i></div><div><div class="stat-num">{{ pending }}</div><div class="stat-label">Waiting for approval</div></div></div></div>
+</div>
+
+<div class="panel mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 fw-bold mb-0">Your upcoming events</h2>
+    <a href="{% url 'my_registrations' %}" class="small">View all</a>
+  </div>
+  {% for reg in upcoming_regs %}
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+      <div>
+        <a href="{% url 'event_details' reg.event.pk %}" class="fw-semibold text-decoration-none">{{ reg.event.name }}</a>
+        <div class="small text-muted">{{ reg.event.date|date:"D, j M" }} &middot; {{ reg.event.time|time:"g:i A" }} &middot; {{ reg.event.venue }}</div>
+      </div>
+      {% include 'includes/status_badge.html' with status=reg.status label=reg.get_status_display %}
+    </div>
+  {% empty %}
+    <div class="empty py-4"><i class="bi bi-calendar-plus"></i><p class="mt-2 mb-2">You have not registered for any upcoming event.</p><a href="{% url 'events' %}" class="btn btn-accent btn-sm">Browse events</a></div>
+  {% endfor %}
+</div>
+
+{% if suggested %}
+<h2 class="h5 fw-bold mb-3">You might like</h2>
+<div class="row g-4">
+  {% for event in suggested %}<div class="col-md-6 col-xl-4">{% include 'includes/event_card.html' %}</div>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

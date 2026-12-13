@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}{{ event.name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'events' %}">Events</a></li>
+      <li class="breadcrumb-item active">{{ event.get_category_display }}</li>
+    </ol></nav>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="event-card" style="height:auto">
+          <div class="event-img" style="aspect-ratio: 21 / 9"><img src="{{ event.image_url }}" alt=""><span class="cat-badge">{{ event.get_category_display }}</span></div>
+          <div class="event-body p-4">
+            <h1 class="h2 fw-bold">{{ event.name }}</h1>
+            <h2 class="h6 mt-3">About this event</h2>
+            <p class="text-muted" style="white-space: pre-line">{{ event.description }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="panel">
+          <div class="meta mb-2"><i class="bi bi-calendar3"></i> <strong class="text-reset">{{ event.date|date:"l, j F Y" }}</strong></div>
+          <div class="meta mb-2"><i class="bi bi-clock"></i> {{ event.time|time:"g:i A" }}</div>
+          <div class="meta mb-2"><i class="bi bi-geo-alt"></i> {{ event.venue }}</div>
+          <div class="meta mb-3"><i class="bi bi-hourglass-split"></i> Register by {{ event.registration_deadline|date:"j M Y" }}</div>
+
+          <div class="d-flex justify-content-between small mb-1">
+            <span>{% if event.is_full %}Event full{% else %}{{ event.seats_left }} seat{{ event.seats_left|pluralize }} left{% endif %}</span>
+            <span class="text-muted">{{ event.seats_taken }}/{{ event.max_participants }} registered</span>
+          </div>
+          <div class="seat-bar {% if event.fill_percent >= 80 %}is-low{% endif %} mb-4"><span style="width: {{ event.fill_percent }}%"></span></div>
+
+          {% if not user.is_authenticated %}
+            <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-accent w-100">Log in to register</a>
+            <p class="small text-muted text-center mt-2 mb-0">No account? <a href="{% url 'register' %}">Register here</a></p>
+          {% elif user.is_admin_user %}
+            <a href="{% url 'admin_event_edit' event.pk %}" class="btn btn-ink w-100 mb-2">Edit this event</a>
+            <a href="{% url 'admin_event_registrations' event.pk %}" class="btn btn-outline-ink w-100">View registrations</a>
+          {% elif registration and registration.is_active %}
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="small fw-semibold">Your status</span>
+              {% include 'includes/status_badge.html' with status=registration.status label=registration.get_status_display %}
+            </div>
+            <form method="post" action="{% url 'cancel_registration' registration.pk %}" data-confirm="Cancel your registration for this event?">
+              {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+              <button class="btn btn-outline-ink w-100" type="submit">Cancel registration</button>
+            </form>
+          {% elif registration and registration.status == 'rejected' %}
+            <div class="alert alert-danger py-2 small mb-0">Your registration was rejected. Please contact the organiser.</div>
+          {% elif not event.is_upcoming %}
+            <button class="btn btn-secondary w-100" disabled>Event has ended</button>
+          {% elif event.deadline_passed %}
+            <button class="btn btn-secondary w-100" disabled>Registration closed</button>
+          {% elif event.is_full %}
+            <button class="btn btn-secondary w-100" disabled>Event is full</button>
+          {% else %}
+            <form method="post" action="{% url 'register_for_event' event.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-accent w-100" type="submit">{% if registration %}Register again{% else %}Register for this event{% endif %}</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

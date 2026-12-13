@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Events{% endblock %}
+{% block content %}
+<section class="section pb-2">
+  <div class="container">
+    <h1 class="section-title">All upcoming events</h1>
+    <!-- search + category filter (GET form, so the filters show in the URL) -->
+    <form method="get" class="panel mt-3 mb-4">
+      <div class="row g-2">
+        <div class="col-md-6"><input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Search by name, venue or keyword" aria-label="Search"></div>
+        <div class="col-md-4">
+          <select name="category" class="form-select" aria-label="Category">
+            <option value="">All categories</option>
+            {% for value, label in CATEGORIES %}<option value="{{ value }}" {% if value == selected_category %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button class="btn btn-ink flex-fill" type="submit">Filter</button>
+          {% if query or selected_category %}<a class="btn btn-outline-ink" href="{% url 'events' %}" title="Clear filters"><i class="bi bi-x-lg"></i></a>{% endif %}
+        </div>
+      </div>
+    </form>
+    <p class="text-muted small">{{ events|length }} event{{ events|length|pluralize }} found</p>
+    <div class="row g-4 pb-5">
+      {% for event in events %}
+        <div class="col-md-6 col-lg-4">{% include 'includes/event_card.html' %}</div>
+      {% empty %}
+        <div class="col-12 empty"><i class="bi bi-search"></i><p class="mt-2">No events match your search. Try another keyword or category.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

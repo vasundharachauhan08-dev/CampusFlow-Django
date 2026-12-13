@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="panel">
+    <h1 class="h3 fw-bold">Log in</h1>
+    <p class="text-muted">Students and admins use the same form. You will be taken to the right dashboard.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+      {% for field in form %}{% include 'includes/form_field.html' %}{% endfor %}
+      <button class="btn btn-accent w-100" type="submit">Log in</button>
+    </form>
+    <p class="text-center small mt-3 mb-0">New student? <a href="{% url 'register' %}">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}

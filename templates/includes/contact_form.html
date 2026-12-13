@@ -1,0 +1,5 @@
+<form method="post" action="{% url 'contact' %}" novalidate>
+  {% csrf_token %}
+  {% for field in form %}{% include 'includes/form_field.html' %}{% endfor %}
+  <button type="submit" class="btn btn-accent"><i class="bi bi-send"></i> Send message</button>
+</form>

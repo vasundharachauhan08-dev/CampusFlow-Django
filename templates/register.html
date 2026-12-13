@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="auth-wrap" style="max-width: 640px;">
+  <div class="panel">
+    <h1 class="h3 fw-bold">Create a student account</h1>
+    <p class="text-muted">Registering takes under a minute.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="row">
+        {% for field in form %}
+          <div class="{% if field.name in 'first_name last_name phone department password1 password2' %}col-md-6{% else %}col-12{% endif %}">
+            {% include 'includes/form_field.html' %}
+          </div>
+        {% endfor %}
+      </div>
+      <button class="btn btn-accent w-100" type="submit">Create account</button>
+    </form>
+    <p class="text-center small mt-3 mb-0">Already registered? <a href="{% url 'login' %}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

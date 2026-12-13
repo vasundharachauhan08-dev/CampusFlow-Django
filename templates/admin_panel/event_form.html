@@ -1,0 +1,31 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block dash %}
+<h1 class="h3 fw-bold mb-4">{{ title }}</h1>
+<div class="panel" style="max-width: 860px">
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row">
+      <div class="col-12">{% with field=form.name %}{% include 'includes/form_field.html' %}{% endwith %}</div>
+      <div class="col-12">{% with field=form.description %}{% include 'includes/form_field.html' %}{% endwith %}</div>
+      <div class="col-md-4">{% with field=form.category %}{% include 'includes/form_field.html' %}{% endwith %}</div>
+      <div class="col-md-4">{% with field=form.date %}{% include 'includes/form_field.html' %}{% endwith %}</div>
+      <div class="col-md-4">{% with field=form.time %}{% include 'includes/form_field.html' %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.venue %}{% include 'includes/form_field.html' %}{% endwith %}</div>
+      <div class="col-md-3">{% with field=form.max_participants %}{% include 'includes/form_field.html' %}{% endwith %}</div>
+      <div class="col-md-3">{% with field=form.registration_deadline %}{% include 'includes/form_field.html' %}{% endwith %}</div>
+      <div class="col-12">
+        {% if event and event.image %}<img src="{{ event.image.url }}" alt="" height="70" class="rounded mb-2 d-block">{% endif %}
+        {% with field=form.image %}{% include 'includes/form_field.html' %}{% endwith %}
+        <div class="form-text mb-3 mt-n2">Optional. A default picture for the category is used if you skip this.</div>
+      </div>
+      <div class="col-12">{% with field=form.is_featured %}{% include 'includes/form_field.html' %}{% endwith %}</div>
+    </div>
+    <div class="d-flex gap-2 mt-2">
+      <button type="submit" class="btn btn-accent">Save event</button>
+      <a href="{% url 'admin_events' %}" class="btn btn-outline-ink">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

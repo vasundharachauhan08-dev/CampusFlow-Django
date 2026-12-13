@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  <aside class="dash-side">
+    <div class="small text-muted px-2 mb-2">Signed in as<br><strong class="text-body">{{ user.get_full_name|default:user.username }}</strong></div>
+    <nav class="nav flex-column">
+      <a class="nav-link {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}" href="{% url 'student_dashboard' %}"><i class="bi bi-grid"></i> Dashboard</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'events' %}active{% endif %}" href="{% url 'events' %}"><i class="bi bi-calendar-event"></i> Browse events</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'my_registrations' %}active{% endif %}" href="{% url 'my_registrations' %}"><i class="bi bi-ticket-perforated"></i> My registrations</a>
+      <a class="nav-link" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i> Log out</a>
+    </nav>
+  </aside>
+  <main class="dash-main">{% block dash %}{% endblock %}</main>
+</div>
+{% endblock %}

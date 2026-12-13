@@ -1,0 +1,27 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Registrations: {{ event.name }}{% endblock %}
+{% block dash %}
+<a href="{% url 'admin_events' %}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Back to events</a>
+<h1 class="h3 fw-bold mt-1">{{ event.name }}</h1>
+<p class="text-muted">{{ event.date|date:"j M Y" }} &middot; {{ event.venue }} &middot; {{ event.seats_taken }} of {{ event.max_participants }} seats taken</p>
+<div class="panel p-0">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr><th>Student</th><th>Email</th><th>Phone</th><th>Department</th><th>Registered</th><th>Status</th><th class="text-end">Manage</th></tr></thead>
+      <tbody>
+      {% for reg in registrations %}
+        <tr>
+          <td><strong>{{ reg.user }}</strong><br><span class="small text-muted">@{{ reg.user.username }}</span></td>
+          <td>{{ reg.user.email }}</td><td>{{ reg.user.phone|default:"-" }}</td><td>{{ reg.user.department|default:"-" }}</td>
+          <td>{{ reg.registered_at|date:"j M, g:i A" }}</td>
+          <td>{% include 'includes/status_badge.html' with status=reg.status label=reg.get_status_display %}</td>
+          <td class="text-end">{% include 'includes/reg_actions.html' with next=request.path %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7"><div class="empty"><i class="bi bi-people"></i><p class="mt-2 mb-0">Nobody has registered for this event yet.</p></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{# One event card. Used on home, events list and student dashboard. #}
+<div class="event-card">
+  <a class="event-img d-block" href="{% url 'event_details' event.pk %}">
+    <img src="{{ event.image_url }}" alt="" loading="lazy">
+    <span class="cat-badge">{{ event.get_category_display }}</span>
+    <span class="date-chip">{{ event.date|date:"j" }}<small>{{ event.date|date:"M"|upper }}</small></span>
+  </a>
+  <div class="event-body">
+    <h3><a class="text-decoration-none text-reset" href="{% url 'event_details' event.pk %}">{{ event.name }}</a></h3>
+    <div class="meta"><i class="bi bi-clock"></i> {{ event.time|time:"g:i A" }}</div>
+    <div class="meta mb-3"><i class="bi bi-geo-alt"></i> {{ event.venue }}</div>
+    <div class="mt-auto">
+      <div class="d-flex justify-content-between small mb-1">
+        <span class="text-muted">{% if event.is_full %}Event full{% else %}{{ event.seats_left }} seat{{ event.seats_left|pluralize }} left{% endif %}</span>
+        <span class="text-muted">{{ event.seats_taken }}/{{ event.max_participants }}</span>
+      </div>
+      <div class="seat-bar {% if event.fill_percent >= 80 %}is-low{% endif %} mb-3"><span style="width: {{ event.fill_percent }}%"></span></div>
+      <a href="{% url 'event_details' event.pk %}" class="btn btn-ink btn-sm w-100">View details</a>
+    </div>
+  </div>
+</div>
